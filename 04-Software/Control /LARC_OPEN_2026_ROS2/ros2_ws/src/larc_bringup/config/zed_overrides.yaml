@@ -1,0 +1,8 @@
+# Passed to the stereolabs zed_wrapper (robot.launch.py -> ros_params_override_path).
+# floor_alignment: the ZED's tracking world has the floor at z = 0, so /zed/zed_node/pose gives the
+# camera height directly (WebUI -> Tests -> ZED position calibration needs it).
+/**:
+  ros__parameters:
+    pos_tracking:
+      pos_tracking_enabled: true
+      floor_alignment: true

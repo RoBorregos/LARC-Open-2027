@@ -1,0 +1,8 @@
+# test: motor_pwm motor_rpm servo_us servo_deg servo_pose servo_limits elevator tof_rescan
+#       bno_reset enc_zero wheel_gains save_config wheels drive estop (see larc_core.protocol)
+string test
+float64[] args
+---
+bool ok
+string message
+string result_json

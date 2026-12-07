@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LARC Robot Console</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">LARC OPEN 2026 <span class="dim">Coffee Collector</span></div>
+  <nav class="tabs" role="tablist">
+    <button class="tab active" data-view="ops" role="tab">Operations</button>
+    <button class="tab" data-view="tests" role="tab">Component Tests / Config</button>
+  </nav>
+  <div class="chips">
+    <span class="chip" id="chip-mode">mode</span>
+    <span class="chip" id="chip-link">link</span>
+    <span class="chip" id="chip-loc">loc</span>
+    <span class="chip" id="chip-mission">mission</span>
+    <span class="chip" id="chip-ws">ws</span>
+  </div>
+  <button class="ctl-mode" id="ctl-mode" title="Toggle manual teleop (M). Manual pauses the mission." aria-pressed="false">AUTO</button>
+  <button class="estop" id="estop" title="Emergency stop (Space)">E-STOP</button>
+</header>
+
+<main>
+<!-- ====================================================== OPERATIONS -->
+<section class="view active" id="view-ops">
+  <div class="grid-ops">
+    <div class="card map-card">
+      <div class="card-h"><h2>Field</h2>
+        <div class="legend">
+          <span><i class="sw sw-ekf"></i>EKF</span><span><i class="sw sw-est"></i>estimate</span><span><i class="sw sw-truth"></i>truth</span>
+          <span><i class="sw sw-plan"></i>plan</span><span class="dim" id="cov-note">ellipse 3&sigma; &times;20</span>
+        </div>
+        <div class="btnrow">
+          <button class="btn small" id="set-pose" aria-pressed="false" title="Click the robot's position on the map, drag towards its front (+x) and release">Set pose</button>
+          <button class="btn small" id="clear-pose" title="Forget the operator estimate">Clear</button>
+        </div>
+      </div>
+      <div class="map-wrap">
+        <canvas id="map" width="720" height="620" aria-label="field map"></canvas>
+        <div class="map-hint" id="map-hint" hidden></div>
+      </div>
+      <div class="map-foot">
+        <span id="pose-txt" class="mono">pose -</span>
+        <span id="err-txt" class="mono"></span>
+        <span class="dim">Click a bean to change its colour (mission idle), then Send round.</span>
+      </div>
+    </div>
+
+    <div class="col">
+      <div class="card">
+        <div class="card-h"><h2>ZED 2 + AI overlay</h2><span class="mono dim" id="vid-stats">-</span></div>
+        <div class="video"><img id="video" alt="ZED left image with AI overlay"><div id="video-none" class="video-none">no video</div></div>
+      </div>
+
+      <div class="card" id="teleop-card">
+        <div class="card-h"><h2>Manual drive</h2>
+          <div class="seg" role="group" aria-label="control mode">
+            <button class="seg-b" data-ctl="auto">Auto</button><button class="seg-b" data-ctl="manual">Manual</button>
+          </div>
+        </div>
+        <div class="teleop">
+          <div class="keys" aria-label="held keys">
+            <kbd data-k="KeyQ">Q<small>&#10226;</small></kbd><kbd data-k="KeyW">W<small>&#8593;</small></kbd><kbd data-k="KeyE">E<small>&#10227;</small></kbd>
+            <kbd data-k="KeyA">A<small>&#8592;</small></kbd><kbd data-k="KeyS">S<small>&#8595;</small></kbd><kbd data-k="KeyD">D<small>&#8594;</small></kbd>
+          </div>
+          <div class="teleop-side">
+            <div class="lock" id="lock-badge">heading lock: -</div>
+            <label class="inline">speed <input type="range" id="tele-speed" min="0.05" max="0.5" step="0.05" value="0.25"><span id="tele-speed-v" class="mono">0.25</span> m/s</label>
+            <label class="inline">spin <input type="range" id="tele-spin" min="0.2" max="2" step="0.1" value="1"><span id="tele-spin-v" class="mono">1.0</span> rad/s</label>
+          </div>
+        </div>
+        <div class="kv mono" id="tele-kv"></div>
+        <p class="dim small">M toggles manual. W/S forward/back, A/D strafe, combine for diagonals; the heading is held while you translate.
+          Q/E spin CCW/CW and release the lock; it re-latches where the robot stops turning. Releasing all keys stops the robot
+          (deadman 0.3 s). Manual pauses the mission; Auto resumes it.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-h"><h2>Mission</h2><span class="mono" id="m-state">IDLE</span></div>
+        <div class="btnrow">
+          <button class="btn primary" data-mission="start">Start</button>
+          <button class="btn" data-mission="stop">Stop</button>
+          <button class="btn" data-mission="reset">Reset</button>
+          <button class="btn" id="send-round">Send round</button>
+          <label class="inline">seed <input id="seed" type="number" value="3" min="0" style="width:5em"></label>
+          <button class="btn" id="new-seed">New sim round</button>
+        </div>
+        <div class="kv" id="m-kv"></div>
+        <div class="detail mono" id="m-detail"></div>
+        <ol class="events mono" id="m-events"></ol>
+      </div>
+
+      <div class="card" id="routines-card">
+        <div class="card-h"><h2>Robot tests</h2><span class="mono" id="rt-state">-</span></div>
+        <div class="rt-grid">
+          <fieldset><legend>Square · chassis only, heading locked</legend>
+            <div class="rt-row">
+              <label class="inline">side <input id="sq-side" type="number" value="0.5" min="0.1" max="1.5" step="0.05"> m</label>
+              <label class="inline">speed <input id="sq-speed" type="number" value="0.2" min="0.05" max="0.4" step="0.05"> m/s</label>
+              <label class="inline">laps <input id="sq-laps" type="number" value="1" min="1" max="10" step="1"></label>
+              <label class="inline">first <select id="sq-dir"><option value="left">left</option><option value="right">right</option></select></label>
+              <button class="btn primary" data-routine="square">Run</button>
+            </div>
+            <p class="dim small">Wheel odometry + gyro only (no camera). Strafes a square from where it stands, facing the same way
+              all the time; the result is how far odometry thinks it ended from the start. Measure the real gap with a tape.</p>
+          </fieldset>
+          <fieldset><legend>Game path · ZED localization only</legend>
+            <div class="rt-row"><button class="btn primary" data-routine="game_path">Run</button>
+              <span class="dim small">The mission's route for the current round (init scan, lanes, every pick pose, box poses).
+                No elevator, intakes or doors. Set pose first if the robot is not in its start sector.</span></div>
+          </fieldset>
+          <fieldset><legend>ZED position calibration · ZED SDK tracking</legend>
+            <div class="rt-row">
+              <label class="inline">spin <input id="zc-rate" type="number" value="0.5" min="0.15" max="1.5" step="0.05"> rad/s</label>
+              <label class="inline">turns <input id="zc-turns" type="number" value="1.25" min="0.75" max="4" step="0.25"></label>
+              <label class="inline">drive <input id="zc-drive" type="number" value="0.3" min="0" max="0.8" step="0.05"> m</label>
+              <label class="inline"><input id="zc-centered" type="checkbox"> laterally centred (y = 0)</label>
+              <button class="btn primary" data-routine="zed_cal">Run</button>
+            </div>
+            <p class="dim small">Spins CCW then CW in place, then drives forward and back. Needs ~0.6 m clear all round and
+              ~0.4 m ahead/behind. Height comes from the ZED's floor-aligned tracking; x/y from the circle the camera draws.
+              A wheel that slips moves the turning centre and looks like a camera offset: the CCW/CW spread shows it.</p>
+          </fieldset>
+        </div>
+        <div class="btnrow"><button class="btn" data-mission="stop">Stop test</button>
+          <button class="btn" id="zc-apply" hidden>Apply ZED position to config</button></div>
+        <div class="detail mono" id="rt-detail"></div>
+        <div class="kv mono" id="rt-kv"></div>
+        <ul class="rt-warn small" id="rt-warn"></ul>
+      </div>
+
+      <div class="card">
+        <div class="card-h"><h2>Status</h2><span class="mono dim" id="t-sim">t = 0.0 s</span></div>
+        <div class="status-grid">
+          <div><h3>ToF (m)</h3><div id="tof-bars" class="bars"></div></div>
+          <div><h3>IMU</h3><div class="kv" id="imu-kv"></div></div>
+          <div><h3>Wheels</h3><table class="tbl mono" id="wheel-tbl"></table></div>
+          <div><h3>Robot</h3><div class="kv" id="robot-kv"></div></div>
+          <div><h3>Localization</h3><div class="kv" id="loc-kv"></div></div>
+          <div><h3>Sim score</h3><div class="kv" id="sim-kv"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ====================================================== TESTS / CONFIG -->
+<section class="view" id="view-tests">
+  <div class="warn" id="tests-warn">Component tests move the robot. Put it on a stand. The mission must be idle/stopped.</div>
+  <div class="grid-tests">
+    <div class="card">
+      <div class="card-h"><h2>Drive motors</h2><button class="btn" id="enc-zero">Zero encoders</button></div>
+      <div class="tbl-scroll"><table class="tbl" id="motor-tbl">
+        <thead><tr><th>Motor</th><th>PWM</th><th>ms</th><th></th><th>RPM</th><th>ticks</th><th>sign</th></tr></thead>
+        <tbody></tbody>
+      </table></div>
+      <p class="dim small">Sign check: +100 PWM for 0.5 s; forward PWM must make the ticks increase. Inversions and encoder A/B order live in firmware/include/HardwareMap.h (copied from the original Drive.cpp).</p>
+    </div>
+
+    <div class="card">
+      <div class="card-h"><h2>Omni jog</h2><label class="inline">speed <input type="range" id="jog-speed" min="0.05" max="0.5" step="0.05" value="0.2"><span id="jog-speed-v" class="mono">0.20</span></label></div>
+      <div class="jog">
+        <button class="btn jog-b" data-jog="1,1,0">&#8598;</button><button class="btn jog-b" data-jog="1,0,0">&#8593; W</button><button class="btn jog-b" data-jog="1,-1,0">&#8599;</button>
+        <button class="btn jog-b" data-jog="0,1,0">&#8592; A</button><button class="btn jog-b stop" data-jog="0,0,0">stop</button><button class="btn jog-b" data-jog="0,-1,0">D &#8594;</button>
+        <button class="btn jog-b" data-jog="0,0,1">&#10226; Q</button><button class="btn jog-b" data-jog="-1,0,0">&#8595; S</button><button class="btn jog-b" data-jog="0,0,-1">E &#10227;</button>
+      </div>
+      <p class="dim small">Hold a button or W/A/S/D/Q/E. Deadman: the robot stops 0.3 s after release or if this tab loses focus.</p>
+      <div class="kv mono" id="jog-kv"></div>
+    </div>
+
+    <div class="card span2">
+      <div class="card-h"><h2>Servos (PCA9685)</h2><button class="btn" id="servo-safe">All safe</button></div>
+      <div id="servos" class="servos"></div>
+      <p class="dim small">Drag the bar, type an angle or nudge it: the servo moves live over the full 0-180° range
+        (shaded band = stored limits, ticks = poses). The bar shows the last commanded angle; the Teensy has no
+        position feedback. "Calibrate" stores the current angle as the selected pose and applies it on the Teensy
+        at once, as do set min / max. Save YAML keeps it; Push to Teensy writes it to the EEPROM.</p>
+    </div>
+
+    <div class="card">
+      <div class="card-h"><h2>Elevator</h2><span class="mono" id="elev-state">-</span></div>
+      <div class="btnrow">
+        <button class="btn" id="elev-up">Up</button><button class="btn" id="elev-down">Down</button><button class="btn" id="elev-stop">Stop</button>
+        <label class="inline">PWM <input id="elev-pwm" type="number" value="150" min="0" max="255" style="width:5em"></label>
+      </div>
+      <div class="kv mono" id="elev-kv"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-h"><h2>Sensors</h2></div>
+      <div class="btnrow">
+        <button class="btn" id="tof-rescan">ToF rescan</button><button class="btn" id="bno-reset">BNO085 reset</button>
+        <button class="btn" id="zero-tilt">Zero ZED tilt</button>
+      </div>
+      <div class="kv mono" id="sens-kv"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-h"><h2>Camera extrinsics</h2><span class="dim small">ZED centre in base_link · localization + vision</span></div>
+      <div class="form" id="cam-form"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-h"><h2>AI / vision thresholds</h2><span class="dim small">live</span></div>
+      <div class="form" id="ai-form"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-h"><h2>Sorting table</h2><span class="dim small">single source of truth</span></div>
+      <div class="form" id="sort-form"></div>
+      <ol class="mono small" id="sort-chain"></ol>
+    </div>
+
+    <div class="card span2">
+      <div class="card-h"><h2>PID &amp; tunables</h2><span class="dim small">* = applies on restart / reflash, the rest live</span></div>
+      <div class="tune">
+        <fieldset><legend>Heading lock (manual drive) · mission</legend><div class="form" id="tune-teleop"></div></fieldset>
+        <fieldset><legend>Firmware yaw hold (yaw_pid) · Teensy</legend><div class="form" id="tune-yaw"></div>
+          <p class="dim small">Used only when teensy_bridge heading_hold is on (off by default).</p></fieldset>
+        <fieldset><legend>Mission speeds &amp; timing · mission</legend><div class="form" id="tune-mission"></div></fieldset>
+        <fieldset class="tune-wide"><legend>Wheel velocity loop · Teensy</legend><div class="tbl-scroll"><table class="tbl" id="gain-tbl"></table></div></fieldset>
+      </div>
+    </div>
+
+    <div class="card span2">
+      <div class="card-h"><h2>Configuration</h2>
+        <div class="btnrow">
+          <button class="btn" id="cfg-push">Push to Teensy</button>
+          <button class="btn primary" id="cfg-save">Save YAML</button>
+          <a class="btn" href="/api/config/export?fmt=yaml" download>Export YAML</a>
+          <a class="btn" href="/api/config/export?fmt=json" download>Export JSON</a>
+        </div>
+      </div>
+      <div class="dim small" id="cfg-paths"></div>
+      <details><summary>All node parameters</summary><div id="params" class="params"></div></details>
+    </div>
+
+    <div class="card span2" id="fw-card">
+      <div class="card-h"><h2>Teensy firmware</h2><span class="dim small" id="fw-avail"></span></div>
+      <div class="btnrow fw-row">
+        <input type="file" id="fw-file" accept=".hex">
+        <button class="btn" id="fw-upload">Upload .hex</button>
+        <button class="btn primary" id="fw-flash-hex" disabled>Flash .hex</button>
+        <button class="btn" id="fw-flash-build">Build + flash</button>
+      </div>
+      <div class="dim small" id="fw-hex"></div>
+      <div class="fw-progress" aria-hidden="true"><div class="fw-fill" id="fw-fill"></div></div>
+      <div class="small" id="fw-phase"></div>
+      <pre class="fw-log" id="fw-log"></pre>
+      <div class="dim small">Flashing e-stops the robot, stops the mission and releases the serial port; the Teensy
+        reboots into its bootloader, is programmed, and the bridge reconnects. The e-stop stays on afterwards:
+        release it once the link is back. Same as <code>tools/flash_teensy.sh</code> (docs/FLASHING.md).</div>
+    </div>
+  </div>
+</section>
+</main>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<script src="/static/app.js"></script>
+</body>
+</html>

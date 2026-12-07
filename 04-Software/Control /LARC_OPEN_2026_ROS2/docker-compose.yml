@@ -1,0 +1,61 @@
+# LARC OPEN 2026 stack.
+#   docker compose build
+#   docker compose up sim            WebUI http://localhost:8080 (full sim stack, AI detector on ONNX Runtime CPU)
+#   docker compose run --rm e2e      end-to-end check -> ./out/e2e_report.json, exit code = verdict
+#   docker compose run --rm test     colcon test of every package
+#   docker compose up mock           WebUI without ROS (MuJoCo pipeline + Teensy emulator) on :8081
+#                                    ("run" would not publish the port without --service-ports)
+# NVIDIA GPU (EGL rendering + CUDA/TensorRT ONNX Runtime providers when installed):
+#   docker compose -f docker-compose.yml -f docker-compose.gpu.yml up sim
+x-larc: &larc
+  image: larc-open-2026-ros2:latest
+  build:
+    context: .
+    dockerfile: docker/Dockerfile
+    args:
+      ROS_DISTRO: ${ROS_DISTRO:-jazzy}
+  environment:
+    MUJOCO_GL: ${MUJOCO_GL:-osmesa}
+    ROS_DOMAIN_ID: ${ROS_DOMAIN_ID:-42}
+    LARC_CONFIG_DIR: /config
+  volumes:
+    - ./out:/out
+    - larc-config:/config
+  ipc: host
+
+services:
+  sim:
+    <<: *larc
+    command: ["ros2", "launch", "larc_bringup", "sim.launch.py", "detector:=${DETECTOR:-ai}", "backend:=onnx",
+              "real_time_factor:=${RTF:-0.5}", "zed_hz:=${ZED_HZ:-10}", "autostart:=${AUTOSTART:-false}"]
+    ports: ["8080:8080"]
+
+  e2e:
+    <<: *larc
+    command: ["/usr/local/bin/e2e.sh"]
+    environment:
+      MUJOCO_GL: ${MUJOCO_GL:-osmesa}
+      ROS_DOMAIN_ID: 43
+      E2E_DURATION: ${E2E_DURATION:-45}
+      E2E_DETECTOR: ${E2E_DETECTOR:-ai}
+      E2E_RTF: ${E2E_RTF:-0.5}
+      E2E_REPORT: /out/e2e_report.json
+      LARC_CONFIG_DIR: /tmp/larc-config
+
+  test:
+    <<: *larc
+    working_dir: /ws
+    environment:
+      MUJOCO_GL: ${MUJOCO_GL:-osmesa}
+      ROS_DOMAIN_ID: 44
+      LARC_CONFIG_DIR: /tmp/larc-config
+    command: ["bash", "-c", "colcon test --event-handlers console_direct+ --pytest-args -m 'not slow' && colcon test-result --verbose"]
+
+  mock:
+    <<: *larc
+    command: ["ros2", "run", "larc_webui", "webui", "--mock", "--port", "8081", "--detector", "${DETECTOR:-ai}",
+              "--backend", "onnx"]
+    ports: ["8081:8081"]
+
+volumes:
+  larc-config:

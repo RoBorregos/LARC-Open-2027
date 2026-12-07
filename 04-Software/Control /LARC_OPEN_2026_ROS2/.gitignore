@@ -1,0 +1,25 @@
+# build / run output
+out/
+ros2_ws/build/
+ros2_ws/install/
+ros2_ws/log/
+firmware/.pio/
+firmware/.vscode/
+firmware/compile_commands.json
+**/__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+
+# TensorRT engines are built on the Orin from field_seg.onnx (GPU-specific)
+*.engine
+*.plan
+
+# editors / OS (the Jetson tasks are shared, see vscode-jetson.bat)
+.vscode/*
+!.vscode/tasks.json
+!.vscode/c_cpp_properties.json
+.idea/
+*.swp
+.DS_Store
+Thumbs.db

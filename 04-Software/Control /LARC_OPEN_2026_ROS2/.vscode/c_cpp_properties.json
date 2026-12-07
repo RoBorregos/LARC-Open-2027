@@ -1,0 +1,76 @@
+{
+  // IntelliSense for the Teensy firmware (firmware/), with the repo root open in VS Code.
+  // Source files use firmware/compile_commands.json, which has PlatformIO's exact flags. Make it with the
+  // task "Firmware: refresh IntelliSense" (or `cd firmware && pio run -e teensy41 -t compiledb`), and
+  // again after changing platformio.ini or lib_deps. It holds absolute paths, so git ignores it.
+  // Files it does not list (headers, test/) fall back to the includePath below.
+  // VS Code picks the configuration named after the OS (Win32, Linux, Mac).
+  "env": {
+    "larcFwIncludes": [
+      "${workspaceFolder}/firmware/include",
+      "${workspaceFolder}/firmware/src",
+      "${workspaceFolder}/firmware/.pio/libdeps/teensy41/**",
+      "${workspaceFolder}/firmware/.pio/libdeps/native/**"
+    ],
+    "larcFwDefines": [
+      "PLATFORMIO=60200",
+      "__IMXRT1062__",
+      "ARDUINO_TEENSY41",
+      "LARC_TEENSY=1",
+      "USB_SERIAL",
+      "ARDUINO=10805",
+      "TEENSYDUINO=162",
+      "CORE_TEENSY",
+      "F_CPU=600000000",
+      "LAYOUT_US_ENGLISH"
+    ]
+  },
+  "configurations": [
+    {
+      "name": "Win32",
+      "compileCommands": "${workspaceFolder}/firmware/compile_commands.json",
+      "includePath": [
+        "${larcFwIncludes}",
+        "${env:USERPROFILE}/.platformio/packages/framework-arduinoteensy/cores/teensy4",
+        "${env:USERPROFILE}/.platformio/packages/framework-arduinoteensy/libraries/**"
+      ],
+      "defines": ["${larcFwDefines}"],
+      "compilerPath": "${env:USERPROFILE}/.platformio/packages/toolchain-gccarmnoneeabi-teensy/bin/arm-none-eabi-g++.exe",
+      "compilerArgs": ["-mthumb", "-mcpu=cortex-m7", "-mfloat-abi=hard", "-mfpu=fpv5-d16"],
+      "cStandard": "gnu11",
+      "cppStandard": "gnu++17",
+      "intelliSenseMode": "gcc-arm"
+    },
+    {
+      "name": "Linux",
+      "compileCommands": "${workspaceFolder}/firmware/compile_commands.json",
+      "includePath": [
+        "${larcFwIncludes}",
+        "${env:HOME}/.platformio/packages/framework-arduinoteensy/cores/teensy4",
+        "${env:HOME}/.platformio/packages/framework-arduinoteensy/libraries/**"
+      ],
+      "defines": ["${larcFwDefines}"],
+      "compilerPath": "${env:HOME}/.platformio/packages/toolchain-gccarmnoneeabi-teensy/bin/arm-none-eabi-g++",
+      "compilerArgs": ["-mthumb", "-mcpu=cortex-m7", "-mfloat-abi=hard", "-mfpu=fpv5-d16"],
+      "cStandard": "gnu11",
+      "cppStandard": "gnu++17",
+      "intelliSenseMode": "gcc-arm"
+    },
+    {
+      "name": "Mac",
+      "compileCommands": "${workspaceFolder}/firmware/compile_commands.json",
+      "includePath": [
+        "${larcFwIncludes}",
+        "${env:HOME}/.platformio/packages/framework-arduinoteensy/cores/teensy4",
+        "${env:HOME}/.platformio/packages/framework-arduinoteensy/libraries/**"
+      ],
+      "defines": ["${larcFwDefines}"],
+      "compilerPath": "${env:HOME}/.platformio/packages/toolchain-gccarmnoneeabi-teensy/bin/arm-none-eabi-g++",
+      "compilerArgs": ["-mthumb", "-mcpu=cortex-m7", "-mfloat-abi=hard", "-mfpu=fpv5-d16"],
+      "cStandard": "gnu11",
+      "cppStandard": "gnu++17",
+      "intelliSenseMode": "gcc-arm"
+    }
+  ],
+  "version": 4
+}

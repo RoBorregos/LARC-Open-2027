@@ -1,0 +1,76 @@
+{
+  "trees": [
+    {
+      "low": [
+        "green",
+        "red",
+        "green",
+        "black",
+        "green"
+      ],
+      "middle": [
+        "green",
+        "yellow",
+        "blue",
+        "blue",
+        "red",
+        "green"
+      ],
+      "high": [
+        "red",
+        "blue",
+        "orange",
+        "green",
+        "yellow"
+      ]
+    },
+    {
+      "low": [
+        "green",
+        "blue",
+        "green",
+        "blue",
+        "red"
+      ],
+      "middle": [
+        "yellow",
+        "green",
+        "yellow",
+        "green",
+        "blue",
+        "blue"
+      ],
+      "high": [
+        "green",
+        "red",
+        "yellow",
+        "blue",
+        "yellow"
+      ]
+    },
+    {
+      "low": [
+        "orange",
+        "green",
+        "green",
+        "black",
+        "green"
+      ],
+      "middle": [
+        "green",
+        "green",
+        "black",
+        "yellow",
+        "orange",
+        "black"
+      ],
+      "high": [
+        "orange",
+        "green",
+        "black",
+        "red",
+        "yellow"
+      ]
+    }
+  ]
+}
