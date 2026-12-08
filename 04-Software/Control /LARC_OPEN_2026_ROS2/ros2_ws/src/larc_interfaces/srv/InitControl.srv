@@ -1,0 +1,6 @@
+# action: begin_init | shot | finish_init | disambiguate | init_from_pose | reset
+string action
+float64[] args
+---
+bool ok
+string message

@@ -1,0 +1,90 @@
+{
+  // Jetson, sim and dashboard tasks (docs/DEPLOY.md). Ctrl+Shift+B = deploy. Terminal → Run Task… for the others.
+  // The Jetson comes from ~/.larc_jetson or LARC_JETSON (e.g. larc-jetson, an ~/.ssh/config alias).
+  // On Windows the tasks run in Git Bash (ssh + tar, no rsync needed).
+  "version": "2.0.0",
+  "windows": {
+    "options": { "shell": { "executable": "C:\\Program Files\\Git\\bin\\bash.exe", "args": ["-c"] } }
+  },
+  "presentation": { "reveal": "always", "panel": "dedicated", "clear": true },
+  "problemMatcher": [],
+  "tasks": [
+    {
+      "label": "Jetson only: sync + build",
+      "type": "shell",
+      "command": "bash tools/deploy_jetson.sh",
+      "group": { "kind": "build", "isDefault": true }
+    },
+    {
+      // No sync or colcon build: builds the firmware here and flashes it with the Jetson's copy of
+      // tools/flash_teensy.sh (run "Jetson only" first if that script changed).
+      "label": "Teensy only: flash",
+      "type": "shell",
+      "command": "bash tools/deploy_jetson.sh --no-sync --no-build --flash"
+    },
+    {
+      "label": "Jetson: deploy + test",
+      "type": "shell",
+      "command": "bash tools/deploy_jetson.sh --test",
+      "group": "test"
+    },
+    {
+      "label": "Jetson + Teensy: sync, build, flash",
+      "type": "shell",
+      "command": "bash tools/deploy_jetson.sh --flash"
+    },
+    {
+      // Writes firmware/compile_commands.json for the C/C++ extension (.vscode/c_cpp_properties.json)
+      // and fetches Unity for test/. Run once, and again after changing platformio.ini or lib_deps.
+      "label": "Firmware: refresh IntelliSense",
+      "type": "shell",
+      "command": "cd firmware && pio run -e teensy41 -t compiledb && pio pkg install -e native"
+    },
+    {
+      "label": "Jetson: launch robot stack",
+      "type": "shell",
+      "command": "ssh -t \"$(cat ~/.larc_jetson 2>/dev/null || echo \"$LARC_JETSON\")\" 'bash -ic \"ros2 launch larc_bringup robot.launch.py\"'"
+    },
+    {
+      // Full ROS 2 stack against MuJoCo in Docker (docker-compose.yml "sim"): WebUI http://localhost:8080.
+      // The first run builds the image (long). Ctrl+C in this terminal, or "Sim: stop", ends it.
+      "label": "Sim: full ROS stack (Docker, :8080)",
+      "type": "shell",
+      "command": "docker info >/dev/null 2>&1 || { echo 'Docker is not running: start Docker Desktop first'; exit 1; }; echo 'WebUI: http://localhost:8080 (task \"Open dashboard\")'; docker compose up sim"
+    },
+    {
+      // WebUI with no ROS: the larc_core pipeline (MuJoCo) + Teensy emulator in one process, quick to
+      // start. Same dashboard, http://localhost:8081.
+      "label": "Sim: WebUI only, no ROS (Docker, :8081)",
+      "type": "shell",
+      "command": "docker info >/dev/null 2>&1 || { echo 'Docker is not running: start Docker Desktop first'; exit 1; }; echo 'WebUI: http://localhost:8081 (task \"Open dashboard\")'; docker compose up mock"
+    },
+    {
+      "label": "Sim: stop",
+      "type": "shell",
+      "command": "docker compose stop sim mock"
+    },
+    {
+      // Opens every dashboard that answers: the robot (Jetson, SSH tunnel when only the cable's IPv6
+      // link-local route exists), the ROS sim on :8080 and the no-ROS sim on :8081.
+      "label": "Open dashboard",
+      "type": "shell",
+      "command": "bash tools/open_dashboard.sh",
+      "presentation": { "reveal": "always", "panel": "shared", "clear": true }
+    },
+    {
+      "label": "Jetson: SSH shell",
+      "type": "shell",
+      "command": "ssh -t \"$(cat ~/.larc_jetson 2>/dev/null || echo \"$LARC_JETSON\")\""
+    },
+    {
+      // Started by vscode-jetson.bat: it leaves .vscode/.deploy-on-open (deploy|test|flash) and opens
+      // VS Code. Opening the folder any other way finds no flag and does nothing.
+      "label": "Jetson: deploy requested by vscode-jetson.bat",
+      "type": "shell",
+      "command": "f=.vscode/.deploy-on-open; [ -f \"$f\" ] || exit 0; m=$(tr -d ' \\r\\n' < \"$f\"); rm -f \"$f\"; case \"$m\" in test) a=--test;; flash) a=--flash;; *) a=;; esac; bash tools/deploy_jetson.sh $a; rc=$?; echo; echo \"deploy finished (exit $rc)\"; exit $rc",
+      "runOptions": { "runOn": "folderOpen" },
+      "presentation": { "reveal": "always", "panel": "dedicated", "clear": true, "focus": false }
+    }
+  ]
+}

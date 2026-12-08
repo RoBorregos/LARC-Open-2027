@@ -1,0 +1,212 @@
+{
+ "omni_wheel_96mm": {
+  "source": "3624-0014-0096.step",
+  "faces_in": 575298,
+  "faces": 18622,
+  "size_mm": [
+   93.76,
+   26.5,
+   93.76
+  ],
+  "src_center_mm": [
+   0.0,
+   -0.1,
+   0.0
+  ]
+ },
+ "gobilda_5202_motor": {
+  "source": "5202-2402-0027.step",
+  "faces_in": 233645,
+  "faces": 5200,
+  "size_mm": [
+   42.48,
+   142.97,
+   37.28
+  ],
+  "src_center_mm": [
+   -34.47,
+   54.0,
+   -10.92
+  ]
+ },
+ "vl53l1x_board": {
+  "source": "3967 VL5SL1X TOF Sensor.step",
+  "faces_in": 8672,
+  "faces": 3570,
+  "size_mm": [
+   25.4,
+   17.3,
+   3.18
+  ],
+  "src_center_mm": [
+   12.7,
+   9.13,
+   1.59
+  ]
+ },
+ "bno085_board": {
+  "source": "4754.STEP",
+  "faces_in": 13384,
+  "faces": 800,
+  "size_mm": [
+   25.4,
+   4.33,
+   22.86
+  ],
+  "src_center_mm": [
+   0.0,
+   0.59,
+   0.0
+  ]
+ },
+ "mg90s_servo": {
+  "source": "MG90S Micro Servo Motor.step",
+  "faces_in": 16686,
+  "faces": 2230,
+  "size_mm": [
+   32.3,
+   12.02,
+   33.69
+  ],
+  "src_center_mm": [
+   5.3,
+   0.01,
+   -14.96
+  ]
+ },
+ "l298n_driver": {
+  "source": "L298N Motor Driver.STEP",
+  "faces_in": 7856,
+  "faces": 2000,
+  "size_mm": [
+   43.5,
+   26.0,
+   43.5
+  ],
+  "src_center_mm": [
+   -0.0,
+   13.0,
+   0.0
+  ]
+ },
+ "xl4016_buck": {
+  "source": "XL4016.stp",
+  "faces_in": 77444,
+  "faces": 32500,
+  "size_mm": [
+   64.0,
+   47.0,
+   26.0
+  ],
+  "src_center_mm": [
+   0.0,
+   0.0,
+   13.0
+  ]
+ },
+ "teensy_protoboard": {
+  "source": "protoboard.step",
+  "faces_in": 34596,
+  "faces": 4774,
+  "size_mm": [
+   54.69,
+   83.3,
+   10.11
+  ],
+  "src_center_mm": [
+   0.35,
+   -0.65,
+   5.05
+  ]
+ },
+ "qtrx_md_08x": {
+  "source": "qtrx-md-08x.step",
+  "faces_in": 17896,
+  "faces": 2378,
+  "size_mm": [
+   61.0,
+   20.0,
+   3.12
+  ],
+  "src_center_mm": [
+   30.5,
+   10.0,
+   1.56
+  ]
+ },
+ "linear_actuator_body": {
+  "source": "300mm Body.STEP",
+  "faces_in": 1310,
+  "faces": 1310,
+  "size_mm": [
+   74.0,
+   391.0,
+   40.0
+  ],
+  "src_center_mm": [
+   -10.0,
+   -177.5,
+   0.0
+  ]
+ },
+ "linear_actuator_rod": {
+  "source": "300mm Rod.STEP",
+  "faces_in": 336,
+  "faces": 336,
+  "size_mm": [
+   20.0,
+   321.0,
+   20.0
+  ],
+  "src_center_mm": [
+   0.0,
+   160.5,
+   0.0
+  ]
+ },
+ "elevator_rail": {
+  "source": "rail1.stp",
+  "faces_in": 2712,
+  "faces": 1044,
+  "size_mm": [
+   9.0,
+   8.76,
+   150.0
+  ],
+  "src_center_mm": [
+   0.0,
+   1.13,
+   -75.0
+  ]
+ },
+ "elevator_slider": {
+  "source": "rail2.stp",
+  "faces_in": 32352,
+  "faces": 5744,
+  "size_mm": [
+   22.09,
+   9.68,
+   28.9
+  ],
+  "src_center_mm": [
+   -0.0,
+   0.29,
+   9.45
+  ]
+ },
+ "dsun_ir_detector": {
+  "source": "D-SUN-IRdetector1.step",
+  "faces_in": 16555,
+  "faces": 1673,
+  "size_mm": [
+   32.0,
+   23.0,
+   20.01
+  ],
+  "src_center_mm": [
+   0.0,
+   0.0,
+   5.69
+  ]
+ }
+}

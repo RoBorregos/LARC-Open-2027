@@ -1,0 +1,20 @@
+# Optional NVIDIA override: EGL rendering on the GPU, CUDA visible to ONNX Runtime / PyTorch.
+#   docker compose -f docker-compose.yml -f docker-compose.gpu.yml up sim
+# (onnxruntime-gpu instead of onnxruntime in docker/requirements.txt enables the CUDA / TensorRT providers)
+x-gpu: &gpu
+  environment:
+    MUJOCO_GL: egl
+    NVIDIA_DRIVER_CAPABILITIES: all
+  deploy:
+    resources:
+      reservations:
+        devices:
+          - driver: nvidia
+            count: all
+            capabilities: [gpu]
+
+services:
+  sim: *gpu
+  e2e: *gpu
+  test: *gpu
+  mock: *gpu

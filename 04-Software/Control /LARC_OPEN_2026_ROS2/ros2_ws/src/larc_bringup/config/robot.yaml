@@ -1,0 +1,60 @@
+localization:
+  ros__parameters: {cam_x: -0.19, cam_y: 0.0, cam_z: 0.35, cam_pitch_deg: 0.0, cam_yaw_deg: 180.0,
+    cam_fovy_deg: 70.0, cam_width: 672, cam_height_px: 376, use_tof: true, use_base: true,
+    tilt_nuisance: true, tof_noise: 0.005, status_hz: 10.0, pose_hz: 50.0, publish_tf: true}
+zed_imu:
+  ros__parameters: {axes: ['-z', '-y', '-x'], gyro_scale: 1.025, acc_scale: 1.0, calib_s: 2.0,
+    tilt_tau_s: 1.0, decimation: 2}
+zed_uvc:
+  ros__parameters: {device: /dev/video_zed, calib_file: '', fps: 15.0}
+vision:
+  ros__parameters: {detector: ai, backend: auto, weights: '', fp16: true, use_base: true,
+    tape_thr: 0.42, base_thr: 0.5, cam_x: -0.19, cam_y: 0.0, cam_z: 0.35, cam_pitch_deg: 0.0,
+    cam_yaw_deg: 180.0, cam_fovy_deg: 70.0, cam_width: 672, cam_height_px: 376, imu_level: true,
+    overlay_hz: 8.0, overlay_quality: 70, bean_min_fraction: 0.12, bean_s_min: 90,
+    bean_v_min: 70, bean_v_black_max: 60}
+mission:
+  ros__parameters:
+    rate_hz: 50.0
+    autostart: false
+    autostart_delay_s: 2.0
+    max_time: 480.0
+    travel_speed: 0.35
+    near_speed: 0.15
+    second_sweep: true
+    flap_hold_m: 0.012
+    green_veto_m: 0.045
+    fault_grace_s: 0.5
+    link_timeout_s: 0.5
+    camera_timeout_s: 1.0
+    imu_timeout_s: 0.5
+    cam_pitch_deg: 0.0
+    cam_yaw_deg: 180.0
+    scan_deg: 90.0
+    zed_pose_center_offset: [0.0, 0.0, 0.015]
+    sorting_file: ''
+    teleop_max_lin: 0.5
+    teleop_max_spin: 2.0
+    teleop_kp: 2.5
+    teleop_ki: 2.0
+    teleop_kd: 0.15
+    teleop_max_corr: 0.8
+    teleop_deadman_s: 0.3
+teensy_bridge:
+  ros__parameters:
+    port: /dev/teensy
+    baud: 921600
+    cmd_rate: 50.0
+    cmd_timeout_s: 0.3
+    heartbeat_hz: 10.0
+    heading_hold: false
+    wheel_diameter: 0.109
+    rot_radius: 0.2121
+    ppr: [475.0, 482.0, 495.0, 475.0]
+    odom_scale: [1.0, 1.0, 1.0]
+    encoder_sign: [1, -1, -1, -1]   # measured 2026-12-07 with omni jog: UR, LL, LR count against their command
+mujoco_sim:
+  ros__parameters: {seed: 3, robot: full, cam_pitch_deg: 0.0, cam_yaw_deg: 180.0,
+    cam_height: 0.35, cam_x: -0.19, cam_y: 0.0, zed_pose_hz: 30.0, real_time_factor: 1.0,
+    zed_hz: 15.0, separator_hz: 30.0, benefits_hz: 5.0, tof_hz: 50.0, candidates_hz: 10.0,
+    extrinsic_error: true, publish_round: true}

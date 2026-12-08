@@ -1,0 +1,4 @@
+# Stable name for the robot's Teensy 4.1: /dev/teensy, matched on its USB serial number so it
+# does not move when the Teensy re-enumerates after a reflash, or when other ACM devices exist.
+# @SERIAL@ is filled in by tools/setup_jetson_flash.sh (udevadm info -q property -n /dev/ttyACMx | grep ID_SERIAL_SHORT).
+SUBSYSTEM=="tty", ATTRS{idVendor}=="16c0", ATTRS{idProduct}=="0483", ATTRS{serial}=="@SERIAL@", SYMLINK+="teensy", MODE:="0666"

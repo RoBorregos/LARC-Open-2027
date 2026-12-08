@@ -1,0 +1,19 @@
+# THE single source of truth for bean sorting (design-review finding 1).
+# Nothing in the firmware or the vision code inverts anything: the firmware drives servos by
+# physical name, the mission asks for "the door of box red", and this table says what that means.
+#
+#   bean class -> separator side (robot frame seen from BEHIND: left = +y) -> compartment -> door -> box
+#
+# Verify ONCE on the robot: WebUI -> Component Tests -> Sorting self-test (drops a red and a blue
+# test bean, opens each door over a marked box), then set verified: true.
+sorting:
+  class_box:
+    ripe: red          # red / orange / yellow beans  (rulebook: ripe -> red box)
+    overripe: blue     # blue / black beans           (overripe -> blue box)
+  class_side:
+    ripe: left         # SeparatorConfig kSepLeft  (57 deg)
+    overripe: right    # SeparatorConfig kSepRight (148 deg)
+  side_door:
+    left: benefit2     # PCA9685 ch2. pins.h names benefit1 "left seen from the FRONT" = robot right.
+    right: benefit1    # PCA9685 ch1
+  verified: false

@@ -1,0 +1,9 @@
+* text=auto eol=lf
+*.sh text eol=lf
+*.bat text eol=crlf
+*.stl binary
+*.step binary
+*.png binary
+*.onnx binary
+*.pt binary
+*.glb binary

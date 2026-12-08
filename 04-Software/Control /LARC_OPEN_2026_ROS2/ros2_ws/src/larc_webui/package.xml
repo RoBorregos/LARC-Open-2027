@@ -1,0 +1,21 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>larc_webui</name>
+  <version>0.1.0</version>
+  <description>WebUI for the LARC OPEN 2026 robot: field map, live AI video, mission control, component tests and calibration.</description>
+  <maintainer email="larc@example.com">LARC OPEN 2026 team</maintainer>
+  <license>MIT</license>
+  <exec_depend>rclpy</exec_depend>
+  <exec_depend>larc_core</exec_depend>
+  <exec_depend>larc_interfaces</exec_depend>
+  <exec_depend>std_msgs</exec_depend>
+  <exec_depend>geometry_msgs</exec_depend>
+  <exec_depend>sensor_msgs</exec_depend>
+  <exec_depend>rcl_interfaces</exec_depend>
+  <exec_depend>python3-fastapi</exec_depend>
+  <exec_depend>python3-uvicorn</exec_depend>
+  <exec_depend>python3-yaml</exec_depend>
+  <test_depend>python3-pytest</test_depend>
+  <test_depend>python3-httpx</test_depend>
+  <export><build_type>ament_python</build_type></export>
+</package>

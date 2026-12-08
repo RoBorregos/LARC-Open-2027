@@ -1,0 +1,11 @@
+# command: start | stop | reset | estop | release | manual | auto | routine
+#   manual: teleop on /teleop/cmd_vel pre-empts the mission
+#   routine: a robot test (larc_core.mission.ROUTINES: square | game_path | zed_cal), args_json
+#            {"name": ..., params...}; game_path also uses round_json / /mission/round
+# round_json: RoundInfo (beans / pools / box_sectors) for start; empty = use /mission/round
+string command
+string round_json
+string args_json
+---
+bool ok
+string message

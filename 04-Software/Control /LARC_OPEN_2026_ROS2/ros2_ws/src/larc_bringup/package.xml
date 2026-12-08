@@ -1,0 +1,24 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>larc_bringup</name>
+  <version>0.1.0</version>
+  <description>Launch files, configuration (robot.yaml, sorting.yaml) and the end-to-end check of the LARC OPEN 2026 robot.</description>
+  <maintainer email="larc@example.com">LARC OPEN 2026 team</maintainer>
+  <license>MIT</license>
+  <exec_depend>rclpy</exec_depend>
+  <exec_depend>rosgraph_msgs</exec_depend>
+  <exec_depend>geometry_msgs</exec_depend>
+  <exec_depend>std_msgs</exec_depend>
+  <exec_depend>larc_interfaces</exec_depend>
+  <exec_depend>launch</exec_depend>
+  <exec_depend>launch_ros</exec_depend>
+  <exec_depend>xacro</exec_depend>
+  <exec_depend>robot_state_publisher</exec_depend>
+  <exec_depend>larc_description</exec_depend>
+  <exec_depend>larc_nodes</exec_depend>
+  <exec_depend>larc_sim</exec_depend>
+  <exec_depend>larc_webui</exec_depend>
+  <test_depend>python3-pytest</test_depend>
+  <test_depend>python3-yaml</test_depend>
+  <export><build_type>ament_python</build_type></export>
+</package>
