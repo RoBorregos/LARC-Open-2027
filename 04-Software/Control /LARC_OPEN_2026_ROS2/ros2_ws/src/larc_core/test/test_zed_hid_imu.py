@@ -27,7 +27,8 @@ def test_parse_scales_and_rejects():
 
 def test_axes_matrix():
     R = Z.axes_matrix(Z.DEFAULT_AXES)
-    assert np.allclose(R @ [1, 0, 0], [0, 0, 1])   # raw +x (up when level) -> imu_link z
+    assert np.allclose(R @ [-1, 0, 0], [0, 0, 1])  # raw -x (up on the robot) -> imu_link z
+    assert np.allclose(R @ [0, 0, -1], [1, 0, 0])  # raw -z (out of the lenses) -> imu_link x
     with pytest.raises(ValueError):
         Z.axes_matrix(["+x", "+y", "-z"])          # mirror
     with pytest.raises(ValueError):
@@ -45,7 +46,7 @@ def feed(filt, t0, seconds, gyro_raw_dps, acc_raw, rate=400.0, noise=None, rng=N
     return out, t0 + n / rate
 
 
-LEVEL_ACC = (Z.GRAVITY, 0.0, 0.0)                    # raw +x up
+LEVEL_ACC = (-Z.GRAVITY, 0.0, 0.0)                   # raw -x up (camera upright)
 
 
 def test_bias_calibration_and_level_orientation():
@@ -73,9 +74,9 @@ def test_calibration_waits_for_stillness():
 def test_yaw_turn_uses_gyro_scale():
     f = Z.ImuFilter(gyro_scale=1.025)
     _, t = feed(f, 0.0, 2.5, (0, 0, 0), LEVEL_ACC)
-    # turn about raw +x (= up) at 90/1.025 deg/s raw for 4 s -> 360 deg true
+    # turn about raw -x (= up) at 90/1.025 deg/s raw for 4 s -> 360 deg true
     q0 = f.Rwb.copy()
-    out, t = feed(f, t, 4.0, (90.0 / 1.025, 0, 0), LEVEL_ACC)
+    out, t = feed(f, t, 4.0, (-90.0 / 1.025, 0, 0), LEVEL_ACC)
     q, w, _ = out
     assert math.degrees(w[2]) == pytest.approx(90.0, rel=1e-6)      # yaw rate about imu z
     dyaw = R_to_euler_zyx(f.Rwb @ q0.T)[0]

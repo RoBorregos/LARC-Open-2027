@@ -119,10 +119,19 @@ sensor is marked down. Down sensors are re-initialised every 3 s.
   lenses) in `base_link`; x -0.19 m and z 0.35 m are placeholders until the ZED position calibration
   below measures them. The URDF gets the same numbers (`zed_x/y/z/pitch_deg/yaw_deg` xacro args, passed
   by both launch files from `robot.yaml`).
-  `robot.launch.py` starts `zed_wrapper` (zed2, VGA, 15 FPS, `config/zed_overrides.yaml` turns on
-  positional tracking with `floor_alignment`). It remaps `/zed/left/image_raw` →
-  `/zed/zed_node/left/image_rect_color`, `/imu/zed` → `/zed/zed_node/imu/data` and `/zed/pose` →
-  `/zed/zed_node/pose`.
+  With `zed_source:=sdk`, `robot.launch.py` starts `zed_wrapper` (zed2, VGA, 15 FPS,
+  `config/zed_overrides.yaml` turns on positional tracking with `floor_alignment`). It remaps
+  `/zed/left/image_raw` → `/zed/zed_node/left/image_rect_color`, `/imu/zed` → `/zed/zed_node/imu/data`
+  and `/zed/pose` → `/zed/zed_node/pose`.
+- **ZED without the SDK (`zed_source:=usb2`, the current default).** Our ZED 2 (serial 21904602) only
+  links at USB 2.0 on every port and computer (fault in the camera or its fixed cable, 2026-12-07), and the
+  SDK refuses USB 2. Two nodes replace the wrapper: `zed_imu_node` reads the IMU from the camera's sensor
+  MCU over USB HID (`/zed/imu_hid/data`, 200 Hz; raw axes → `imu_link` = `[-z, -y, -x]` measured on the
+  robot; gyro gain 1.025, measured with 1 and 3 hand turns) and `zed_uvc_node` streams the left image as a
+  UVC webcam (1344×376 side-by-side, 15 fps) rectified with the factory calibration
+  (`/zed/uvc/left/image_rect_color`, `SN21904602.conf`, downloaded once into `/usr/local/zed/settings`).
+  No depth and no `/zed/pose`, so the ZED position calibration needs the SDK. `tools/zed_imu_probe.py`
+  measures the IMU on any computer (`pip install hidapi numpy`).
 - **What the rear ZED sees:** at the start, facing the trees, it looks back over the processing area,
   which has no tape, so the init scan turns ±90° (`mission.scan_deg`) to bring the sector dividers and
   the processing line into view. Verified in the sim: the init finds the sector on every seed tried and

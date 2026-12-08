@@ -20,5 +20,6 @@ setup(
         "mission_node = larc_nodes.mission_node:main",
         "teensy_bridge = larc_nodes.teensy_bridge:main",
         "zed_imu_node = larc_nodes.zed_imu_node:main",
+        "zed_uvc_node = larc_nodes.zed_uvc_node:main",
     ]},
 )

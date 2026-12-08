@@ -3,8 +3,10 @@ localization:
     cam_fovy_deg: 70.0, cam_width: 672, cam_height_px: 376, use_tof: true, use_base: true,
     tilt_nuisance: true, tof_noise: 0.005, status_hz: 10.0, pose_hz: 50.0, publish_tf: true}
 zed_imu:
-  ros__parameters: {axes: ['-z', '+y', '+x'], gyro_scale: 1.025, acc_scale: 1.0, calib_s: 2.0,
+  ros__parameters: {axes: ['-z', '-y', '-x'], gyro_scale: 1.025, acc_scale: 1.0, calib_s: 2.0,
     tilt_tau_s: 1.0, decimation: 2}
+zed_uvc:
+  ros__parameters: {device: /dev/video_zed, calib_file: '', fps: 15.0}
 vision:
   ros__parameters: {detector: ai, backend: auto, weights: '', fp16: true, use_base: true,
     tape_thr: 0.42, base_thr: 0.5, cam_x: -0.19, cam_y: 0.0, cam_z: 0.35, cam_pitch_deg: 0.0,
@@ -50,7 +52,7 @@ teensy_bridge:
     rot_radius: 0.2121
     ppr: [475.0, 482.0, 495.0, 475.0]
     odom_scale: [1.0, 1.0, 1.0]
-    encoder_sign: [1, 1, 1, 1]
+    encoder_sign: [1, -1, -1, -1]   # measured 2026-12-07 with omni jog: UR, LL, LR count against their command
 mujoco_sim:
   ros__parameters: {seed: 3, robot: full, cam_pitch_deg: 0.0, cam_yaw_deg: 180.0,
     cam_height: 0.35, cam_x: -0.19, cam_y: 0.0, zed_pose_hz: 30.0, real_time_factor: 1.0,

@@ -41,9 +41,10 @@ TS_SCALE_S = 39062.5e-9                  # s per MCU tick
 RAW = struct.Struct("<BBQ6hBBIhB3hBIBIBhIIhh")
 assert RAW.size == 62
 
-# imu_link (x forward out of the lenses, y left, z up) from the chip's raw axes, for the ZED 2.
-# Raw +x is up (camera level: accel x = +g); the other two come from the lenses-up pose test.
-DEFAULT_AXES = ("-z", "+y", "+x")   # PROVISIONAL until the lenses-up pose test
+# imu_link (x forward out of the lenses, y left, z up) from the chip's raw axes, for the ZED 2, measured
+# on the robot 2026-12-07: camera upright -> raw accel x = -g (raw -x is up); lifting the side the lenses
+# face -> raw z went negative (raw -z is forward); y follows from a right-handed frame.
+DEFAULT_AXES = ("-z", "-y", "-x")
 
 
 @dataclass
@@ -66,9 +67,9 @@ def parse_report(buf: bytes) -> Sample | None:
 
 
 def axes_matrix(axes) -> np.ndarray:
-    """("-z", "+y", "+x") -> R with v_imu_link = R @ v_raw. Must be a proper rotation."""
+    """("-z", "-y", "-x") -> R with v_imu_link = R @ v_raw. Must be a proper rotation."""
     if len(axes) != 3:
-        raise ValueError("axes needs three entries, e.g. ['-z', '+y', '+x']")
+        raise ValueError("axes needs three entries, e.g. ['-z', '-y', '-x']")
     R = np.zeros((3, 3))
     for row, a in enumerate(axes):
         a = a.strip().lower()

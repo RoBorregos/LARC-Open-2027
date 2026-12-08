@@ -1,6 +1,8 @@
 """sensor_msgs/Image <-> numpy without cv_bridge (keeps the image small and Humble/Jazzy neutral)."""
 from __future__ import annotations
 
+import array
+
 import cv2
 import numpy as np
 from sensor_msgs.msg import CompressedImage, Image
@@ -26,12 +28,20 @@ def image_to_rgb(msg: Image) -> np.ndarray:
     return np.repeat(a, 3, axis=2)
 
 
+def _u8(b: bytes) -> array.array:
+    """rclpy validates bytes / lists element by element (~130 ms for a VGA frame on the Orin); an
+    array('B') is stored as is."""
+    a = array.array("B")
+    a.frombytes(b)
+    return a
+
+
 def rgb_to_image(img: np.ndarray, stamp, frame_id: str) -> Image:
     m = Image()
     m.header.stamp, m.header.frame_id = stamp, frame_id
     m.height, m.width = img.shape[:2]
     m.encoding, m.is_bigendian, m.step = "rgb8", 0, img.shape[1] * 3
-    m.data = np.ascontiguousarray(img, np.uint8).tobytes()
+    m.data = _u8(np.ascontiguousarray(img, np.uint8).tobytes())
     return m
 
 
@@ -39,5 +49,5 @@ def bgr_to_jpeg(img_bgr: np.ndarray, stamp, frame_id: str, quality: int = 70) ->
     m = CompressedImage()
     m.header.stamp, m.header.frame_id = stamp, frame_id
     m.format = "jpeg"
-    m.data = cv2.imencode(".jpg", img_bgr, [cv2.IMWRITE_JPEG_QUALITY, quality])[1].tobytes()
+    m.data = _u8(cv2.imencode(".jpg", img_bgr, [cv2.IMWRITE_JPEG_QUALITY, quality])[1].tobytes())
     return m

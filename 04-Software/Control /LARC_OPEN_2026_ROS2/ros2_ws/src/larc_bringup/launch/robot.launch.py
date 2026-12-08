@@ -8,9 +8,11 @@ remapped onto it. The ZED mount (rear, level, yaw 180) comes from robot.yaml loc
 C920s: any V4L2 publisher (usb_cam / v4l2_camera) on /camera/separator/image_raw and
 /camera/benefits/image_raw (cams:=true starts two v4l2_camera nodes on /dev/video_sep and /dev/video_ben,
 udev rules in docs/HARDWARE_MAP.md).
-ZED IMU: zed_imu:=hid (default) runs zed_imu_node, which reads the IMU straight from the camera's sensor
-MCU over USB HID (works over USB 2, no SDK) on /zed/imu_hid/data; zed_imu:=sdk uses the wrapper's
-/zed/zed_node/imu/data instead (needs the camera streaming over USB 3).
+zed_source:=usb2 (default) runs the ZED without its SDK, for a camera that only links at USB 2:
+zed_imu_node reads the IMU from the sensor MCU over USB HID (/zed/imu_hid/data) and zed_uvc_node publishes
+the left image as a UVC webcam, rectified with the factory calibration (/zed/uvc/left/image_rect_color).
+No depth and no /zed/pose (ZED position calibration) in this mode, and the zed_wrapper is not started.
+zed_source:=sdk is the zed_wrapper setup above (camera on USB 3).
 """
 import os
 
@@ -25,14 +27,22 @@ from launch_ros.parameter_descriptions import ParameterValue
 
 from larc_bringup import config_path, zed_xacro_args
 
-ZED_IMU_TOPICS = {"sdk": "/zed/zed_node/imu/data", "hid": "/zed/imu_hid/data"}
+ZED_TOPICS = {   # what the larc nodes read, per zed_source
+    "sdk": {"image": "/zed/zed_node/left/image_rect_color", "imu": "/zed/zed_node/imu/data"},
+    "usb2": {"image": "/zed/uvc/left/image_rect_color", "imu": "/zed/imu_hid/data"},
+}
 
 
-def zed_remap(zed_imu):
-    """/imu/zed comes from the wrapper (sdk) or zed_imu_node (hid); images and pose always from the wrapper."""
-    imu = PythonExpression([repr(ZED_IMU_TOPICS), "['", zed_imu, "']"])
-    return [("/zed/left/image_raw", "/zed/zed_node/left/image_rect_color"), ("/imu/zed", imu),
+def zed_remap(zed_source):
+    """/zed/left/image_raw and /imu/zed from the wrapper (sdk) or zed_uvc_node / zed_imu_node (usb2)."""
+    def topic(kind):
+        return PythonExpression([repr({k: v[kind] for k, v in ZED_TOPICS.items()}), "['", zed_source, "']"])
+    return [("/zed/left/image_raw", topic("image")), ("/imu/zed", topic("imu")),
             ("/zed/pose", "/zed/zed_node/pose")]   # ZED SDK positional tracking (ZED position calibration)
+
+
+def is_source(name):
+    return PythonExpression(["'", LC("zed"), "'.lower() == 'true' and '", LC("zed_source"), f"' == '{name}'"])
 
 
 def generate_launch_description():
@@ -43,12 +53,14 @@ def generate_launch_description():
     args = [DeclareLaunchArgument("port", default_value="/dev/teensy"),
             DeclareLaunchArgument("zed", default_value="true"),
             DeclareLaunchArgument("cams", default_value="false"),
-            DeclareLaunchArgument("zed_imu", default_value="hid", choices=list(ZED_IMU_TOPICS)),
+            DeclareLaunchArgument("zed_source", default_value="usb2", choices=list(ZED_TOPICS)),
             DeclareLaunchArgument("webui", default_value="true")]
     zed_args = zed_xacro_args(cfg)           # ZED mount from robot.yaml (centre, yaw 180 = rear)
-    remap = zed_remap(LC("zed_imu"))
+    remap = zed_remap(LC("zed_source"))
     items = [Node(package="larc_nodes", executable="zed_imu_node", name="zed_imu", output="screen",
-                  parameters=[cfg], condition=IfCondition(PythonExpression(["'", LC("zed_imu"), "' == 'hid'"])))]
+                  parameters=[cfg], condition=IfCondition(is_source("usb2"))),
+             Node(package="larc_nodes", executable="zed_uvc_node", name="zed_uvc", output="screen",
+                  parameters=[cfg], condition=IfCondition(is_source("usb2")))]
     try:
         zed_share = get_package_share_directory("zed_wrapper")
         items.append(IncludeLaunchDescription(
@@ -57,7 +69,7 @@ def generate_launch_description():
                               "grab_resolution": "VGA", "grab_frame_rate": "15",
                               # pos_tracking.floor_alignment: the tracked pose's z is the height above the floor
                               "ros_params_override_path": config_path("zed_overrides.yaml")}.items(),
-            condition=IfCondition(LC("zed"))))
+            condition=IfCondition(is_source("sdk"))))
     except Exception:   # noqa: BLE001 - zed_wrapper not installed (dev PC / CI)
         pass
     items += [
@@ -80,6 +92,6 @@ def generate_launch_description():
                  Command(["xacro ", xacro, *zed_args]), value_type=str)}]),
         Node(package="larc_webui", executable="webui", name="webui", output="screen", condition=IfCondition(LC("webui")),
              parameters=[{"mode": "robot", "config_file": cfg, "sorting_file": sorting,
-                          "calibration_file": calib}]),
+                          "calibration_file": calib}], remappings=remap),
     ]
     return LaunchDescription(args + items)

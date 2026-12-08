@@ -5,7 +5,8 @@ All the maths is larc_core.localization.LocalizationCore (the validated sim pipe
 only moves data. Delayed camera fixes: FieldDetection.header.stamp is the image capture time and
 the core replays the odometry/ToF history after it.
 
-Subscribes  /wheel/odom (nav_msgs/Odometry, twist = body velocity), /imu/zed (sensor_msgs/Imu),
+Subscribes  /wheel/odom (nav_msgs/Odometry, twist = body velocity), /imu/zed (sensor_msgs/Imu;
+            without wheel odometry the heading still follows the gyro, the position stays put),
             /vision/detections (FieldDetection), /tof/ranges (ToFRanges), /cmd_vel (stop detection)
 Publishes   /localization/pose (PoseWithCovarianceStamped), /localization/status, TF map->base_link
 Service     /localization/init_control (InitControl): begin_init | shot | finish_init | disambiguate |
@@ -35,6 +36,10 @@ from larc_interfaces.srv import InitControl
 from .conv import jdump, msg_to_detection, msg_to_tof, stamp_to_sec, yaw_to_quat, zed_camera_params
 
 
+ODOM_TIMEOUT_S = 0.25     # no /wheel/odom for this long: predict from the gyro alone
+GYRO_ONLY_STEP_S = 0.02
+
+
 class LocalizationNode(Node):
     def __init__(self):
         super().__init__("localization")
@@ -59,6 +64,7 @@ class LocalizationNode(Node):
         self.gyro_acc, self.gyro_n, self.last_gyro = 0.0, 0, 0.0
         self.cmd_zero = True
         self.last_imu_t = None
+        self.gyro_only_t = None
         self.tilt = (0.0, 0.0)
         self.pub_pose = self.create_publisher(PoseWithCovarianceStamped, "/localization/pose", 10)
         self.pub_status = self.create_publisher(LocalizationStatus, "/localization/status", 10)
@@ -86,12 +92,28 @@ class LocalizationNode(Node):
         self.last_gyro = yaw_rate_from_imu(w, self.cfg.cam_pitch_deg, self.cfg.cam_yaw_deg)
         self.gyro_acc += self.last_gyro
         self.gyro_n += 1
-        self.last_imu_t = stamp_to_sec(m.header.stamp)
+        t = stamp_to_sec(m.header.stamp)
+        self.last_imu_t = t
+        if self._odom_live(t):
+            self.gyro_only_t = None
+            return
+        # no wheel odometry (Teensy unplugged or link down): keep the heading from the gyro alone
+        if self.gyro_only_t is None:
+            self.gyro_only_t = t
+        elif t - self.gyro_only_t >= GYRO_ONLY_STEP_S:
+            dt = min(t - self.gyro_only_t, 0.1)
+            gz = self.gyro_acc / self.gyro_n
+            self.gyro_acc, self.gyro_n = 0.0, 0
+            self.gyro_only_t = t
+            self.core.predict(t, 0.0, 0.0, gz, dt, False)
+
+    def _odom_live(self, t: float) -> bool:
+        return self.last_odom_t is not None and t - self.last_odom_t < ODOM_TIMEOUT_S
 
     def on_odom(self, m: Odometry):
         t = stamp_to_sec(m.header.stamp)
-        if self.last_odom_t is None or t <= self.last_odom_t:
-            self.last_odom_t = t
+        if self.last_odom_t is None or t <= self.last_odom_t or t - self.last_odom_t > ODOM_TIMEOUT_S:
+            self.last_odom_t = t             # first message, or odometry resumes after the gyro-only gap
             return
         dt = min(t - self.last_odom_t, 0.1)
         self.last_odom_t = t
